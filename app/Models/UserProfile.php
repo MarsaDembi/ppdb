@@ -22,10 +22,18 @@ class UserProfile extends Model
         'is_transfer',
         'previous_school',
         'class',
+        'status',
+        'verified_at',
     ];
 
     public function user()
     {
         return $this->belongsTo(User::class, 'user_id');
-    }
+ 
+   }
+
+   public function files()
+{
+    return $this->hasMany(UserFile::class);
+}
 }

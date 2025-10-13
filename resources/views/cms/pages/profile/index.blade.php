@@ -222,13 +222,12 @@
                                     <small class="text-danger mt-1">{{ $message }}</small>
                                 @enderror
 
-                                <div class="mt-2">
-                                    <img id="photo-preview"
-                                        src="{{ $data->profile->photo ? route('getImage', ['path' => 'profile', 'imageName' => $data->profile->photo]) : asset('asset/cms/images/user/avatar-2.jpg') }}"
-                                        alt="Preview Foto"
-                                        style="max-width: 150px; max-height: 150px; {{ $data->profile->photo ? '' : ' display:none;' }}">
-                                </div>
-                            </div>
+                                <img id="photo-preview"
+                                    src="{{ $data->profile->photo ? route('getImage', ['path' => 'profile', 'imageName' => $data->profile->photo]) : asset('asset/cms/images/user/avatar-2.jpg') }}"
+                                    alt="Preview Foto"
+                                    style="max-width: 150px; max-height: 150px;" 
+                                    class="{{ $data->profile->photo ? '' : 'hidden' }}">
+                                                            </div>
                         </div>
                     </div>
                 </div>
@@ -253,13 +252,13 @@
                 if (!allowedTypes.includes(file.type)) {
                     alert('Ekstensi file tidak diizinkan. Hanya jpg, jpeg, png.');
                     input.value = '';
-                    preview.style.display = 'none';
+                    preview.style.display = 'hidden';
                     return;
                 }
                 if (file.size > 2 * 1024 * 1024) {
                     alert('Ukuran file maksimal 2MB.');
                     input.value = '';
-                    preview.style.display = 'none';
+                    preview.style.display = 'hidden';
                     return;
                 }
                 const reader = new FileReader();
@@ -270,7 +269,7 @@
                 reader.readAsDataURL(file);
             } else {
                 preview.src = '';
-                preview.style.display = 'none';
+                preview.style.display = 'hidden';
             }
         }
 

@@ -31,6 +31,10 @@ Route::group(['middleware' => 'auth'], function () {
     Route::group(['middleware' => ['role:admin|kepalasekolah']], function () {
         // User Registration
         Route::resource('/registration', RegistrationController::class)->except('create', 'store', 'show', 'edit', 'destroy');
+        Route::get('/registration/{id}', [RegistrationController::class, 'show'])->name('registration.show');
+        Route::post('/registration/{id}/status', [RegistrationController::class, 'updateStatus'])->name('registration.updateStatus');
+
+
         // Master School Year
         Route::resource( '/school-year', SchoolYearController::class)->except('create', 'store', 'show', 'edit', 'destroy');
         // Master Announcement

@@ -28,7 +28,10 @@ return new class extends Migration
             $table->boolean('is_transfer')->default(false);
             $table->string('previous_school')->nullable();
             $table->string('class')->nullable();
+            $table->enum('status', ['pending', 'accepted', 'rejected'])->default('pending');
+            $table->timestamp('verified_at')->nullable();
             $table->timestamps();
+  
         });
     }
 
@@ -38,5 +41,6 @@ return new class extends Migration
     public function down(): void
     {
         Schema::dropIfExists('user_profiles');
+
     }
-};
+};  

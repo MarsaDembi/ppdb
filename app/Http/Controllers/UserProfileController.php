@@ -19,7 +19,7 @@ class UserProfileController extends Controller
     {
         $user = Auth::user();
         $data = User::with('profile', 'file')->where('id', $user->id)->first();
-        
+
         return view('cms.pages.profile.index', compact('data'));
     }
 
@@ -53,25 +53,35 @@ class UserProfileController extends Controller
 
         try {
             DB::transaction(function () use ($request, $profile) {
+
+                // Update nama di tabel user
                 $profile->update([
                     'name' => $request->name,
                 ]);
 
                 $userName = str_replace(' ', '_', $request->name);
-                $photoName = null;
+                $photoName = $profile->profile->photo ?? null;
 
-                if ($request->photo && file_exists(storage_path('app/public/images/profile/' . $profile->profile->photo))) {
-                    unlink(storage_path('app/public/images/profile/' . $profile->profile->photo));
-                }
-
+                // Jika upload foto baru
                 if ($request->hasFile('photo')) {
+
+                    // Hapus foto lama jika ada dan bukan folder
+                    if (!empty($profile->profile->photo)) {
+                        $oldPath = storage_path('app/public/images/profile/' . $profile->profile->photo);
+                        if (file_exists($oldPath) && !is_dir($oldPath)) {
+                            unlink($oldPath);
+                        }
+                    }
+
+                    // Simpan foto baru
                     $photoName = 'profile-' . $userName . '.' . $request->file('photo')->getClientOriginalExtension();
-                    Storage::disk('public')->put('images/profile/' . $photoName, $request->file('photo')->getContent());
-                } else {
-                    // Keep the old photo if no new photo is uploaded
-                    $photoName = $profile->profile->photo ?? null;
+                    Storage::disk('public')->put(
+                        'images/profile/' . $photoName,
+                        file_get_contents($request->file('photo'))
+                    );
                 }
 
+                // Update data profil user
                 $profile->profile()->update([
                     'nisn' => $request->nisn,
                     'nik' => $request->nik,
@@ -86,16 +96,15 @@ class UserProfileController extends Controller
                     'class' => $request->class,
                     'address' => $request->address,
                     'phone' => $request->phone,
-                    'photo' => $photoName
+                    'photo' => $photoName,
                 ]);
             });
 
             Alert::success('Berhasil', 'Perubahan detail profile berhasil.');
             return redirect()->route('profile.index');
-        } catch (\Throwable $th) {
-            $message = $th->getMessage();
 
-            Alert::error('Gagal', 'Perubahan detail profile gagal. ' . $message);
+        } catch (\Throwable $th) {
+            Alert::error('Gagal', 'Perubahan detail profile gagal. ' . $th->getMessage());
             return redirect()->back()->withInput();
         }
     }

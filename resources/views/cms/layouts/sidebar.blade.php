@@ -46,7 +46,13 @@
                     <li class="pc-item pc-hasmenu {{ Route::is('registration.*') ? 'active' : '' }}">
                         <a href="{{ route('registration.index') }}" class="pc-link">
                             <span class="pc-micon"> <i data-feather="users"></i></span>
-                            <span class="pc-mtext">Data Peserta</span>
+                            <span class="pc-mtext">Data Calon Peserta</span>
+                        </a>
+                    </li>
+                    <li class="pc-item pc-hasmenu {{ Route::is('registration.*') ? 'active' : '' }}">
+                        <a href="{{ route('registration.index') }}" class="pc-link">
+                            <span class="pc-micon"> <i data-feather="users"></i></span>
+                            <span class="pc-mtext">Data Peserta Didik Baru</span>
                         </a>
                     </li>
 
@@ -64,7 +70,12 @@
                             <span class="pc-micon"> <i data-feather="volume-2"></i></span>
                             <span class="pc-mtext">Pengumuman</span>
                         </a>
-                    </li>
+                    <li class="pc-item pc-hasmenu {{ Route::is('users.*') ? 'active' : '' }}">
+                        <a href="{{ route('users.index') }}" class="pc-link">
+                            <span class="pc-micon"> <i data-feather="users"></i></span>
+                            <span class="pc-mtext">User</span>
+                        </a>
+
                 @endhasrole
 
                 @hasrole('kepalasekolah')
@@ -78,15 +89,7 @@
                         </a>
                     </li>
                     
-                    <li class="pc-item pc-caption">
-                        <label>Master</label>
-                    </li>
-                    <li class="pc-item pc-hasmenu {{ Route::is('users.*') ? 'active' : '' }}">
-                        <a href="{{ route('users.index') }}" class="pc-link">
-                            <span class="pc-micon"> <i data-feather="users"></i></span>
-                            <span class="pc-mtext">User</span>
-                        </a>
-                    </li>
+                   
                 @endhasrole
 
                 {{-- <li class="pc-item pc-caption">

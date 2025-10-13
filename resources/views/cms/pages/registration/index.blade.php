@@ -1,157 +1,102 @@
 @extends('cms.layouts.main', ['title' => 'Peserta'])
 
 @section('content')
-    <!-- [ breadcrumb ] start -->
+    <!-- [ Breadcrumb ] start -->
     <div class="page-header">
         <div class="page-block">
             <div class="page-header-title">
                 <h5 class="mb-0 font-medium">Data Peserta</h5>
             </div>
             <ul class="breadcrumb">
-                <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Dashboard</a></li>
-                <li class="breadcrumb-item" aria-current="page">Peserta</li>
+                <li class="breadcrumb-item">
+                    <a href="{{ route('dashboard') }}">Dashboard</a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">Peserta</li>
             </ul>
         </div>
     </div>
-    <!-- [ breadcrumb ] end -->
+    <!-- [ Breadcrumb ] end -->
 
     <!-- [ Main Content ] start -->
-
-    <!-- [ Persentase Pendaftaran ] start -->
-    <div class="grid grid-cols-12 gap-x-6">
-        <div class="col-span-12">
-            <div class="card table-card">
+    <div class="col-span-12">
+        <div class="card">
+            <div class="card-header">
                 <div class="card-header flex items-center justify-between">
                     <h5>Daftar Peserta Didik Baru</h5>
                     @hasrole('kepalasekolah')
-                        <a href="#!" class="btn btn-primary flex items-center gap-2"><i data-feather="download-cloud"></i> Unduh</a>
+                        <a href="#!" class="btn btn-primary d-flex align-items-center gap-2">
+                            <i data-feather="download-cloud"></i> Unduh
+                        </a>
                     @endhasrole
                 </div>
+
                 <div class="card-body">
-                    <div class="table-responsive">
-                        <table class="table table-hover">
-                            <tbody>
-                                <tr class="unread">
-                                    <td>
-                                        <img class="rounded-full max-w-10" style="width: 40px"
-                                            src="{{ asset('asset/cms/images/user/avatar-1.jpg') }}" alt="activity-user">
+                    @if (session('success'))
+                        <div class="alert alert-success">
+                            {{ session('success') }}
+                        </div>
+                    @endif
+
+                    <table class="table table-bordered table-striped align-middle">
+                        <thead class="table-light text-center">
+                            <tr>
+                                <th>No</th>
+                                <th>Nama</th>
+                                <th>Program</th>
+                                <th>Status</th>
+                                <th>Berkas</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse ($participants as $p)
+                                <tr>
+                                    <td class="text-center">{{ $loop->iteration }}</td>
+                                    <td>{{ $p->name }}</td>
+                                    <td>{{ $p->program }}</td>
+                                    <td class="text-center">
+                                        <span class="badge 
+                                            @if ($p->status == 'pending') bg-warning 
+                                            @elseif ($p->status == 'accepted') bg-success 
+                                            @else bg-danger @endif">
+                                            {{ ucfirst($p->status) }}
+                                        </span>
                                     </td>
                                     <td>
-                                        <h6>Isabella Christensen</h6>
+                                        @if ($p->files->count() > 0)
+                                            <ul class="mb-0">
+                                                @foreach ($p->files as $f)
+                                                
+                                                    <li>
+                                                        <a href="{{ asset($f->file_path) }}" target="_blank">
+                                                            {{ $f->file_name }}
+                                                        </a>
+                                                    </li>
+                                                @endforeach
+                                            </ul>
+                                        @else
+                                            <em>Tidak ada berkas</em>
+                                        @endif
                                     </td>
-                                    <td>
-                                        <h6>Paket A</h6>
+                                    <td class="text-center">
+                                        <a href="{{ route('registration.show', $p->id) }}" 
+                                           class="btn btn-sm btn-info">
+                                            Detail
+                                        </a>
                                     </td>
-                                    <td>
-                                        <h6 class="text-muted">
-                                            11 MAY 12:56
-                                        </h6>
-                                    </td>
-                                    @hasrole('admin')
-                                        <td>
-                                            <a href="#!" class="badge bg-theme-bg-2 text-white text-[12px] mx-2">Tolak</a>
-                                            <a href="#!" class="badge bg-theme-bg-1 text-white text-[12px]">Terima</a>
-                                        </td>
-                                    @endhasrole
                                 </tr>
-                                <tr class="unread">
-                                    <td>
-                                        <img class="rounded-full max-w-10" style="width: 40px"
-                                            src="{{ asset('asset/cms/images/user/avatar-2.jpg') }}" alt="activity-user">
+                            @empty
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted">
+                                        Belum ada data peserta.
                                     </td>
-                                    <td>
-                                        <h6 class="mb-1">Mathilde Andersen</h6>
-                                    </td>
-                                    <td>
-                                        <h6>Paket A</h6>
-                                    </td>
-                                    <td>
-                                        <h6 class="text-muted">
-                                            11 MAY 10:35
-                                        </h6>
-                                    </td>
-                                    @hasrole('admin')
-                                        <td>
-                                            <a href="#!" class="badge bg-theme-bg-2 text-white text-[12px] mx-2">Tolak</a>
-                                            <a href="#!" class="badge bg-theme-bg-1 text-white text-[12px]">Terima</a>
-                                        </td>
-                                    @endhasrole
                                 </tr>
-                                <tr class="unread">
-                                    <td>
-                                        <img class="rounded-full max-w-10" style="width: 40px"
-                                            src="{{ asset('asset/cms/images/user/avatar-3.jpg') }}" alt="activity-user">
-                                    </td>
-                                    <td>
-                                        <h6 class="mb-1">Karla Sorensen</h6>
-                                    </td>
-                                    <td>
-                                        <h6>Paket C</h6>
-                                    </td>
-                                    <td>
-                                        <h6 class="text-muted">
-                                            9 MAY 17:38
-                                        </h6>
-                                    </td>
-                                    @hasrole('admin')
-                                        <td>
-                                            <a href="#!" class="badge bg-theme-bg-2 text-white text-[12px] mx-2">Tolak</a>
-                                            <a href="#!" class="badge bg-theme-bg-1 text-white text-[12px]">Terima</a>
-                                        </td>
-                                    @endhasrole
-                                </tr>
-                                <tr class="unread">
-                                    <td>
-                                        <img class="rounded-full max-w-10" style="width: 40px"
-                                            src="{{ asset('asset/cms/images/user/avatar-4.jpg') }}" alt="activity-user">
-                                    </td>
-                                    <td>
-                                        <h6 class="mb-1">Ida Jorgensen</h6>
-                                    </td>
-                                    <td>
-                                        <h6>Paket B</h6>
-                                    </td>
-                                    <td>
-                                        <h6 class="text-muted f-w-300">
-                                            19 MAY 12:56
-                                        </h6>
-                                    </td>
-                                    @hasrole('admin')
-                                        <td>
-                                            <a href="#!" class="badge bg-theme-bg-2 text-white text-[12px] mx-2">Tolak</a>
-                                            <a href="#!" class="badge bg-theme-bg-1 text-white text-[12px]">Terima</a>
-                                        </td>
-                                    @endhasrole
-                                </tr>
-                                <tr class="unread">
-                                    <td>
-                                        <img class="rounded-full max-w-10" style="width: 40px"
-                                            src="{{ asset('asset/cms/images/user/avatar-5.jpg') }}" alt="activity-user">
-                                    </td>
-                                    <td>
-                                        <h6 class="mb-1">Albert Andersen</h6>
-                                    </td>
-                                    <td>
-                                        <h6>Paket B</h6>
-                                    </td>
-                                    <td>
-                                        <h6 class="text-muted">
-                                            21 July 12:56
-                                        </h6>
-                                    </td>
-                                    @hasrole('admin')
-                                        <td>
-                                            <a href="#!" class="badge bg-theme-bg-2 text-white text-[12px] mx-2">Tolak</a>
-                                            <a href="#!" class="badge bg-theme-bg-1 text-white text-[12px]">Terima</a>
-                                        </td>
-                                    @endhasrole
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div> <!-- card-body -->
+            </div> <!-- card -->
+        </div> <!-- pcoded-content -->
+    </div> <!-- pc-container -->
     <!-- [ Main Content ] end -->
 @endsection
