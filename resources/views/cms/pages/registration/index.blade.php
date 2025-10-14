@@ -1,17 +1,17 @@
-@extends('cms.layouts.main', ['title' => 'Peserta'])
+@extends('cms.layouts.main', ['title' => 'Calon Peserta'])
 
 @section('content')
     <!-- [ Breadcrumb ] start -->
     <div class="page-header">
         <div class="page-block">
             <div class="page-header-title">
-                <h5 class="mb-0 font-medium">Data Peserta</h5>
+                <h5 class="mb-0 font-medium">Data Calon Peserta</h5>
             </div>
             <ul class="breadcrumb">
                 <li class="breadcrumb-item">
                     <a href="{{ route('dashboard') }}">Dashboard</a>
                 </li>
-                <li class="breadcrumb-item active" aria-current="page">Peserta</li>
+                <li class="breadcrumb-item active" aria-current="page">Calon Peserta</li>
             </ul>
         </div>
     </div>
@@ -20,83 +20,89 @@
     <!-- [ Main Content ] start -->
     <div class="col-span-12">
         <div class="card">
-            <div class="card-header">
-                <div class="card-header flex items-center justify-between">
-                    <h5>Daftar Peserta Didik Baru</h5>
-                    @hasrole('kepalasekolah')
-                        <a href="#!" class="btn btn-primary d-flex align-items-center gap-2">
-                            <i data-feather="download-cloud"></i> Unduh
-                        </a>
-                    @endhasrole
-                </div>
+            <div class="card-header flex items-center justify-between">
+                <h5>Daftar Calon Peserta Didik Baru</h5>
+                @hasrole('kepalasekolah')
+                    <a href="#!" class="btn btn-primary flex align-items-center gap-2">
+                        <i data-feather="download-cloud"></i> Unduh
+                    </a>
+                @endhasrole
+            </div>
 
-                <div class="card-body">
-                    @if (session('success'))
-                        <div class="alert alert-success">
-                            {{ session('success') }}
-                        </div>
-                    @endif
-
-                    <table class="table table-bordered table-striped align-middle">
-                        <thead class="table-light text-center">
+            <div class="card-body">
+                <table class="table table-striped display responsive nowrap" width="100%" id="data-table">
+                    <thead class="table-light text-center">
+                        <tr>
+                            <th>No</th>
+                            <th>No Registrasi</th>
+                            <th>Nama</th>
+                            <th>Program</th>
+                            <th>Status</th>
+                            <th>Foto</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if ($datas->count() < 1)
                             <tr>
-                                <th>No</th>
-                                <th>Nama</th>
-                                <th>Program</th>
-                                <th>Status</th>
-                                <th>Berkas</th>
-                                <th>Aksi</th>
+                                <td colspan="7" class="text-center text-muted">
+                                    Belum ada data peserta.
+                                </td>
                             </tr>
-                        </thead>
-                        <tbody>
-                            @forelse ($participants as $p)
-                                <tr>
-                                    <td class="text-center">{{ $loop->iteration }}</td>
-                                    <td>{{ $p->name }}</td>
-                                    <td>{{ $p->program }}</td>
-                                    <td class="text-center">
-                                        <span class="badge 
-                                            @if ($p->status == 'pending') bg-warning 
-                                            @elseif ($p->status == 'accepted') bg-success 
-                                            @else bg-danger @endif">
-                                            {{ ucfirst($p->status) }}
-                                        </span>
+                        @else
+                            @foreach ($datas as $d)
+                                <tr class="unread">
+                                    <td></td>
+                                    <td>{{ $d->registration_number }}</td>
+                                    <td>{{ $d->user->name }}</td>
+                                    <td>{{ $d->user->profile->program == 'a' ? 'Paket A' : ($d->user->profile->program == 'b' ? 'Paket B' : 'Paket C') }}
                                     </td>
                                     <td>
-                                        @if ($p->files->count() > 0)
-                                            <ul class="mb-0">
-                                                @foreach ($p->files as $f)
-                                                
-                                                    <li>
-                                                        <a href="{{ asset($f->file_path) }}" target="_blank">
-                                                            {{ $f->file_name }}
-                                                        </a>
-                                                    </li>
-                                                @endforeach
-                                            </ul>
+                                        @if ($d->status == 'pending')
+                                            <i class="feather icon-clock text-warning-500 text-[30px]"></i>
                                         @else
-                                            <em>Tidak ada berkas</em>
+                                            <i class="feather icon-x-circle text-danger-500 text-[30px]"></i>
                                         @endif
                                     </td>
-                                    <td class="text-center">
-                                        <a href="{{ route('registration.show', $p->id) }}" 
-                                           class="btn btn-sm btn-info">
-                                            Detail
-                                        </a>
+                                    <td>
+                                        <img class="rounded-full max-w-10" style="width: 40px"
+                                            src="{{ $d->user->profile->photo ? route('getImage', ['path' => 'profile', 'imageName' => $d->user->profile->photo]) : asset('asset/cms/images/user/avatar-2.jpg') }}"
+                                            alt="activity-user">
+                                    </td>
+                                    <td>
+                                        <a href="{{ route('registration.show', $d->id) }}" class="btn btn-sm btn-info"><i
+                                                data-feather="eye"></i></a>
                                     </td>
                                 </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="6" class="text-center text-muted">
-                                        Belum ada data peserta.
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div> <!-- card-body -->
-            </div> <!-- card -->
+                            @endforeach
+                        @endif
+                    </tbody>
+                </table>
+            </div> <!-- card-body -->
         </div> <!-- pcoded-content -->
     </div> <!-- pc-container -->
     <!-- [ Main Content ] end -->
 @endsection
+
+@push('custom-styles')
+    <link href="{{ asset('asset/cms/vendor/DataTables/datatables.min.css') }}" rel="stylesheet">
+@endpush
+
+@push('custom-scripts')
+    <script src="{{ asset('asset/cms/vendor/DataTables/datatables.min.js') }}"></script>
+    <script>
+        $('#data-table').DataTable({
+            responsive: true,
+            order: [
+                [1, 'asc']
+            ],
+            columnDefs: [{
+                orderable: false,
+                targets: 0
+            }],
+            "fnRowCallback": function(nRow, aData, iDisplayIndex, iDisplayIndexFull) {
+                $('td:eq(0)', nRow).html(iDisplayIndexFull + 1);
+            }
+        });
+    </script>
+@endpush

@@ -1,39 +1,56 @@
-@extends('cms.layouts.main', ['title' => 'Detail Peserta'])
+@extends('cms.layouts.main', ['title' => 'Detail Calon Peserta'])
 
 @section('content')
-<div class="pc-container">
-  <div class="pcoded-content">
+    <!-- [ Breadcrumb ] start -->
     <div class="page-header">
-      <h5>Detail Peserta: {{ $participant->name }}</h5>
+        <div class="page-block">
+            <div class="page-header-title">
+                <h5 class="mb-0 font-medium">Detail Calon Peserta</h5>
+            </div>
+            <ul class="breadcrumb">
+                <li class="breadcrumb-item">
+                    <a href="{{ route('dashboard') }}">Dashboard</a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a href="{{ route('registration.index') }}">Calon Peserta</a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">Detail</li>
+            </ul>
+        </div>
     </div>
+    <!-- [ Breadcrumb ] end -->
 
-    <p><strong>Program:</strong> {{ $participant->program }}</p>
-    <p><strong>Status:</strong> {{ ucfirst($participant->status) }}</p>
+    <!-- [ Main Content ] start -->
+    <div class="col-span-12">
+        <div class="card">
+            <form action="{{ route('registration.update', $data->id) }}" method="POST">
+                @csrf
+                @method('PUT')
+                <div class="card-header flex items-center justify-between">
+                    <h5>Detail Calon Peserta Didik Baru ({{ $data->user->name }})</h5>
+                    <div class="flex items-center justify-between gap-2">
+                        <a href="{{ route('registration.index') }}"
+                            class="btn btn-sm btn-secondary d-flex align-items-center gap-2">
+                            <i data-feather="arrow-left"></i>
+                        </a>
+                        @hasrole('admin')
+                            <button type="submit" class="btn btn-sm btn-primary d-flex align-items-center gap-2">
+                                <i data-feather="save"></i>
+                            </button>
+                        @endhasrole
+                    </div>
+                </div>
 
-    <h6>Berkas Diupload:</h6>
-    @if($participant->files->count() > 0)
-      <ul>
-        @foreach($participant->files as $file)
-          <li><a href="{{ asset($file->file_path) }}" target="_blank">{{ $file->file_name }}</a></li>
-        @endforeach
-      </ul>
-    @else
-      <p><em>Belum ada berkas diupload.</em></p>
-    @endif
-
-    <form action="{{ route('registration.updateStatus', $participant->id) }}" method="POST">
-      @csrf
-      <div class="mt-3">
-        <label>Status Verifikasi:</label>
-        <select name="status" class="form-select" required>
-          <option value="pending" {{ $participant->status == 'pending' ? 'selected' : '' }}>Pending</option>
-          <option value="accepted" {{ $participant->status == 'accepted' ? 'selected' : '' }}>Accepted</option>
-          <option value="rejected" {{ $participant->status == 'rejected' ? 'selected' : '' }}>Rejected</option>
-        </select>
-      </div>
-
-      <button type="submit" class="btn btn-primary mt-3">Simpan Perubahan</button>
-    </form>
-  </div>
-</div>
+                <div class="card-body">
+                    <div class="grid grid-cols-12 gap-2">
+                        @include('cms.pages.registration.partial.profile')
+                    </div>
+                    <div class="grid grid-cols-12 gap-2 mt-3">
+                        @include('cms.pages.registration.partial.file')
+                    </div>
+                </div> <!-- card-body -->
+            </form>
+        </div> <!-- pcoded-content -->
+    </div> <!-- pc-container -->
+    <!-- [ Main Content ] end -->
 @endsection

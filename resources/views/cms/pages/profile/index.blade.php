@@ -77,7 +77,7 @@
                         </div>
                         <div class="col-span-12 md:col-span-6">
                             <div class="form-group mb-3">
-                                <label class="form-label" for="birth_place">Tempat Lagir <span
+                                <label class="form-label" for="birth_place">Tempat Lahir <span
                                         class="text-danger">*</span></label>
                                 <input type="text" name="birth_place" id="birth_place" class="form-control"
                                     placeholder="Masukkan Tempat Lahir"
@@ -89,7 +89,7 @@
                         </div>
                         <div class="col-span-12 md:col-span-6">
                             <div class="form-group mb-3">
-                                <label class="form-label" for="birth_date">Tanggal Lagir <span
+                                <label class="form-label" for="birth_date">Tanggal Lahir <span
                                         class="text-danger">*</span></label>
                                 <input type="date" name="birth_date" id="birth_date" class="form-control"
                                     placeholder="Masukkan Tanggal Lahir"

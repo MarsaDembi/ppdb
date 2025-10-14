@@ -2,37 +2,68 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Registration;
 use App\Models\UserProfile;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
+use RealRashid\SweetAlert\Facades\Alert;
 
 class RegistrationController extends Controller
 {
     public function index()
     {
         // Ambil semua data peserta dari tabel users yang punya role "user"
-        $participants = UserProfile::with(['user', 'files'])
-            ->whereHas('user.roles', fn($q) => $q->where('name', 'user'))
-            ->get();
-        return view('cms.pages.registration.index', compact('participants'));
+        $datas = Registration::with(['user', 'schoolYear'])->whereIn('status', ['pending', 'rejected'])->orderBy('created_at', 'desc')->get();
+
+        return view('cms.pages.registration.index', compact('datas'));
     }
 
     public function show($id)
     {
-        $participant = UserProfile::with('files')->findOrFail($id);
-        return view('cms.pages.registration.show', compact('participant'));
+        $data = Registration::with(['user', 'schoolYear'])->where('id', $id)->firstOrFail();
+
+        return view('cms.pages.registration.show', compact('data'));
     }
 
-    public function updateStatus(Request $request, $id)
+    public function update(Request $request, $id)
     {
-        $request->validate([
-            'status' => 'required|in:pending,accepted,rejected'
+        $validator = Validator::make($request->all(), [
+            'status' => 'required|in:pending,rejected,accepted',
         ]);
 
-        $participant = UserProfile::findOrFail($id);
-        $participant->status = $request->status;
-        $participant->save();
+        if ($validator->fails()) {
+            Alert::error('Error', 'Status pendaftaran harus diisi dengan benar.');
+            return redirect()->back()->withErrors($validator)->withInput();
+        }
 
-        return redirect()->route('registration.index')
-            ->with('success', 'Status peserta berhasil diperbarui!');
+        try {
+            DB::transaction(function () use ($request, $id) {
+                $registration = Registration::findOrFail($id);
+                $registration->status = $request->status;
+                $registration->save();
+            });
+
+            Alert::success('Berhasil', 'Status pendaftaran berhasil diubah.');
+            return redirect()->route('registration.index');
+        } catch (\Throwable $th) {
+            Alert::error('Gagal', 'Perubahan status pendaftaran gagal. ' . $th->getMessage());
+            return redirect()->back()->withInput();
+        }
+    }
+
+    public function accepted()
+    {
+        // Ambil semua data peserta dari tabel users yang punya role "user"
+        $datas = Registration::with(['user', 'schoolYear'])->where('status', 'accepted')->orderBy('created_at', 'desc')->get();
+
+        return view('cms.pages.registration.accepted', compact('datas'));
+    }
+
+    public function showAcc($id)
+    {
+        $data = Registration::with(['user', 'schoolYear'])->where('id', $id)->firstOrFail();
+
+        return view('cms.pages.registration.show-acc', compact('data'));
     }
 }

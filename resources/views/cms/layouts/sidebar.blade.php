@@ -49,8 +49,8 @@
                             <span class="pc-mtext">Data Calon Peserta</span>
                         </a>
                     </li>
-                    <li class="pc-item pc-hasmenu {{ Route::is('registration.*') ? 'active' : '' }}">
-                        <a href="{{ route('registration.index') }}" class="pc-link">
+                    <li class="pc-item pc-hasmenu {{ Route::is('regis-acc.*') ? 'active' : '' }}">
+                        <a href="{{ route('regis-acc.index') }}" class="pc-link">
                             <span class="pc-micon"> <i data-feather="user-check"></i></span>
                             <span class="pc-mtext">Data Peserta Didik Baru</span>
                         </a>
@@ -75,7 +75,6 @@
                             <span class="pc-micon"> <i data-feather="users"></i></span>
                             <span class="pc-mtext">User</span>
                         </a>
-
                 @endhasrole
 
                 @hasrole('kepalasekolah')
@@ -85,11 +84,15 @@
                     <li class="pc-item pc-hasmenu {{ Route::is('registration.*') ? 'active' : '' }}">
                         <a href="{{ route('registration.index') }}" class="pc-link">
                             <span class="pc-micon"> <i data-feather="users"></i></span>
-                            <span class="pc-mtext">Data Peserta</span>
+                            <span class="pc-mtext">Data Calon Peserta</span>
                         </a>
-                    </li>
-                    
-                   
+                    </li>      
+                    <li class="pc-item pc-hasmenu {{ Route::is('regis-acc.*') ? 'active' : '' }}">
+                        <a href="{{ route('regis-acc.index') }}" class="pc-link">
+                            <span class="pc-micon"> <i data-feather="user-check"></i></span>
+                            <span class="pc-mtext">Data Peserta Didik Baru</span>
+                        </a>
+                    </li>             
                 @endhasrole
 
                 {{-- <li class="pc-item pc-caption">

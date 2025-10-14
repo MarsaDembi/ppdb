@@ -36,6 +36,7 @@
     <!-- [Template CSS Files] -->
     <link rel="stylesheet" href="{{ asset('asset/cms/css/style.css') }}" id="main-style-link" />
 
+    @stack('custom-styles')
 </head>
 <!-- [Head] end -->
 <!-- [Body] Start -->
