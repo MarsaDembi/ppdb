@@ -16,8 +16,8 @@
                     <p class="mb-0 text-danger-600 font-semibold">{{ $recap['paketAPercentage'] }}%</p>
                 </div>
                 <div class="w-full bg-theme-bodybg rounded-lg h-1.5 mt-6 dark:bg-themedark-bodybg">
-                    <div class="bg-red-500 h-full rounded-lg transition-all duration-700 ease-in-out"
-                        role="progressbar" style="width: {{ $recap['paketAPercentage'] }}%"></div>
+                    <div class="bg-red-500 h-full rounded-lg transition-all duration-700 ease-in-out" role="progressbar"
+                        style="width: {{ $recap['paketAPercentage'] }}%"></div>
                 </div>
                 {{-- <p class="text-sm text-muted mt-2">Sebagian besar sudah melengkapi berkas pendaftaran.</p> --}}
             </div>
@@ -91,30 +91,38 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach ($registrations as $registration)
-                                <tr class="unread">
-                                    <td>
-                                        <img class="rounded-full max-w-10" style="width: 40px"
-                                            src="{{ $registration->user->profile->photo ? route('getImage', ['path' => 'profile', 'imageName' => $registration->user->profile->photo]) : asset('asset/cms/images/user/avatar-2.jpg') }}" alt="activity-user">
-                                    </td>
-                                    <td>
-                                        <h6>{{ $registration->user->name }}</h6>
-                                    </td>
-                                    <td>
-                                        <h6>{{ $registration->user->profile->program == 'a' ? 'Paket A' : ($registration->user->profile->program == 'b' ? 'Paket B' : 'Paket C') }}</h6>
-                                    </td>
-                                    <td>
-                                        <h6 class="text-muted">
-                                            {{ $registration->registration_number }}
-                                        </h6>
-                                    </td>
-                                    <td>
-                                        <h6 class="text-muted">
-                                            {{ $registration->created_at->format('d M H:i') }}
-                                        </h6>
-                                    </td>
+                            @if ($registrations->count() < 1)
+                                <tr>
+                                    <td colspan="5" class="text-center">Belum ada pendaftar</td>
                                 </tr>
-                            @endforeach
+                            @else
+                                @foreach ($registrations as $registration)
+                                    <tr class="unread">
+                                        <td>
+                                            <img class="rounded-full max-w-10" style="width: 40px"
+                                                src="{{ $registration->user->profile->photo ? route('getImage', ['path' => 'profile', 'imageName' => $registration->user->profile->photo]) : asset('asset/cms/images/user/avatar-2.jpg') }}"
+                                                alt="activity-user">
+                                        </td>
+                                        <td>
+                                            <h6>{{ $registration->user->name }}</h6>
+                                        </td>
+                                        <td>
+                                            <h6>{{ $registration->user->profile->program == 'a' ? 'Paket A' : ($registration->user->profile->program == 'b' ? 'Paket B' : 'Paket C') }}
+                                            </h6>
+                                        </td>
+                                        <td>
+                                            <h6 class="text-muted">
+                                                {{ $registration->registration_number }}
+                                            </h6>
+                                        </td>
+                                        <td>
+                                            <h6 class="text-muted">
+                                                {{ $registration->created_at->format('d M H:i') }}
+                                            </h6>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            @endif
                         </tbody>
                     </table>
                 </div>

@@ -43,39 +43,31 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @if ($datas->count() < 1)
-                            <tr>
-                                <td colspan="7" class="text-center text-muted">
-                                    Belum ada data peserta.
+                        @foreach ($datas as $d)
+                            <tr class="unread">
+                                <td></td>
+                                <td>{{ $d->registration_number }}</td>
+                                <td>{{ $d->user->name }}</td>
+                                <td>{{ $d->user->profile->program == 'a' ? 'Paket A' : ($d->user->profile->program == 'b' ? 'Paket B' : 'Paket C') }}
+                                </td>
+                                <td>
+                                    @if ($d->status == 'pending')
+                                        <i class="feather icon-clock text-warning-500 text-[30px]"></i>
+                                    @else
+                                        <i class="feather icon-x-circle text-danger-500 text-[30px]"></i>
+                                    @endif
+                                </td>
+                                <td>
+                                    <img class="rounded-full max-w-10" style="width: 40px"
+                                        src="{{ $d->user->profile->photo ? route('getImage', ['path' => 'profile', 'imageName' => $d->user->profile->photo]) : asset('asset/cms/images/user/avatar-2.jpg') }}"
+                                        alt="activity-user">
+                                </td>
+                                <td>
+                                    <a href="{{ route('registration.show', $d->id) }}" class="btn btn-sm btn-info"><i
+                                            data-feather="eye"></i></a>
                                 </td>
                             </tr>
-                        @else
-                            @foreach ($datas as $d)
-                                <tr class="unread">
-                                    <td></td>
-                                    <td>{{ $d->registration_number }}</td>
-                                    <td>{{ $d->user->name }}</td>
-                                    <td>{{ $d->user->profile->program == 'a' ? 'Paket A' : ($d->user->profile->program == 'b' ? 'Paket B' : 'Paket C') }}
-                                    </td>
-                                    <td>
-                                        @if ($d->status == 'pending')
-                                            <i class="feather icon-clock text-warning-500 text-[30px]"></i>
-                                        @else
-                                            <i class="feather icon-x-circle text-danger-500 text-[30px]"></i>
-                                        @endif
-                                    </td>
-                                    <td>
-                                        <img class="rounded-full max-w-10" style="width: 40px"
-                                            src="{{ $d->user->profile->photo ? route('getImage', ['path' => 'profile', 'imageName' => $d->user->profile->photo]) : asset('asset/cms/images/user/avatar-2.jpg') }}"
-                                            alt="activity-user">
-                                    </td>
-                                    <td>
-                                        <a href="{{ route('registration.show', $d->id) }}" class="btn btn-sm btn-info"><i
-                                                data-feather="eye"></i></a>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        @endif
+                        @endforeach
                     </tbody>
                 </table>
             </div> <!-- card-body -->
@@ -100,6 +92,9 @@
                 orderable: false,
                 targets: 0
             }],
+            language: {
+                emptyTable: "Belum ada data peserta."
+            },
             "fnRowCallback": function(nRow, aData, iDisplayIndex, iDisplayIndexFull) {
                 $('td:eq(0)', nRow).html(iDisplayIndexFull + 1);
             }

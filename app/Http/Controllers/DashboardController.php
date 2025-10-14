@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Announcement;
 use App\Models\Registration;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -34,8 +35,11 @@ class DashboardController extends Controller
         if ($user->hasRole('user')) {
             $data = User::with('profile', 'file', 'registration')->where('id', $user->id)->first();
             $registration = $data->registration;
+            $announcements = Announcement::where('is_published', true)
+                ->orderBy('created_at', 'desc')
+                ->get();
 
-            return view('cms.dashboard', compact('data', 'registration'));
+            return view('cms.dashboard', compact('data', 'registration', 'announcements'));
         } else {
             $recap = [];
 

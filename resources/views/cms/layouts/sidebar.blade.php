@@ -70,11 +70,7 @@
                             <span class="pc-micon"> <i data-feather="volume-2"></i></span>
                             <span class="pc-mtext">Pengumuman</span>
                         </a>
-                    <li class="pc-item pc-hasmenu {{ Route::is('users.*') ? 'active' : '' }}">
-                        <a href="{{ route('users.index') }}" class="pc-link">
-                            <span class="pc-micon"> <i data-feather="users"></i></span>
-                            <span class="pc-mtext">User</span>
-                        </a>
+                    </li>
                 @endhasrole
 
                 @hasrole('kepalasekolah')
@@ -86,13 +82,23 @@
                             <span class="pc-micon"> <i data-feather="users"></i></span>
                             <span class="pc-mtext">Data Calon Peserta</span>
                         </a>
-                    </li>      
+                    </li>
                     <li class="pc-item pc-hasmenu {{ Route::is('regis-acc.*') ? 'active' : '' }}">
                         <a href="{{ route('regis-acc.index') }}" class="pc-link">
                             <span class="pc-micon"> <i data-feather="user-check"></i></span>
                             <span class="pc-mtext">Data Peserta Didik Baru</span>
                         </a>
-                    </li>             
+                    </li>
+
+                    <li class="pc-item pc-caption">
+                        <label>Master</label>
+                    </li>
+                    <li class="pc-item pc-hasmenu {{ Route::is('users.*') ? 'active' : '' }}">
+                        <a href="{{ route('users.index') }}" class="pc-link">
+                            <span class="pc-micon"> <i data-feather="users"></i></span>
+                            <span class="pc-mtext">User</span>
+                        </a>
+                    </li>
                 @endhasrole
 
                 {{-- <li class="pc-item pc-caption">

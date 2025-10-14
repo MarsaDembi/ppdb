@@ -12,7 +12,8 @@
                             <i class="feather icon-clock text-warning-500 text-[30px] mr-2"></i>
                             <div class="flex flex-col gap-1">
                                 <p class="text-warning-600 font-semibold">Pending</p>
-                                <p class="text-muted text-sm">Silahkan lengkapi data pendaftaran dan menunggu verifikasi.</p>
+                                <p class="text-muted text-sm">Silahkan lengkapi data pendaftaran dan menunggu
+                                    verifikasi.</p>
                             </div>
                         </h3>
                     @elseif($registration->status == 'accepted')
@@ -54,10 +55,21 @@
                 <div class="flex items-center justify-between gap-3 flex-wrap">
                     <h3 class="font-light flex items-center mb-0">
                         <i class="feather icon-volume-2 text-warning-500 text-[30px] mr-2"></i>
-                        <div class="flex flex-col gap-1">
-                            <p class="text-warning-600 font-semibold">Penutupan</p>
-                            <p class="text-muted text-sm">Penutupan pendaftaran tanggal 31 juli 2025.</p>
-                        </div>
+                        @if ($announcements->count() < 1)
+                            <div class="flex flex-col gap-1">
+                                <p class="text-warning-600 font-semibold">Belum ada pengumuman</p>
+                                {{-- <p class="text-muted text-sm">Penutupan pendaftaran tanggal 31 juli 2025.</p> --}}
+                            </div>
+                        @else
+                            <ul>
+                                @foreach ($announcements as $item)
+                                    <li class="flex flex-col gap-1 mb-2">
+                                        <p class="text-warning-600 font-semibold">{{ $item->title }}</p>
+                                        <p class="text-muted text-sm">{{ $item->content }}</p>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @endif
                     </h3>
                 </div>
             </div>
