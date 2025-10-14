@@ -23,50 +23,49 @@
             <div class="card table-card">
                 <div class="card-header flex items-center justify-between">
                     <h5>Daftar Tahun Ajaran</h5>
-                    <a href="#!" class="btn btn-primary">Tambah</a>
+                    <a href="{{ route('school-year.create') }}" class="btn btn-primary">Tambah</a>
                 </div>
                 <div class="card-body">
                     <div class="table-responsive">
                         <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Tahun Ajaran</th>
+                                    <th>Status</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
                             <tbody>
-                                <tr class="unread">
-                                    <td>
-                                        1
-                                    </td>
-                                    <td>
-                                        <h6>2024/2025</h6>
-                                    </td>
-                                    <td>
-                                        <h6>Tidak Aktif</h6>
-                                    </td>
-                                    <td>
-                                        <a href="#!" class="badge bg-theme-bg-1 text-white text-[12px] mx-2">
-                                            <i data-feather="edit"></i>
-                                        </a>
-                                        <a href="#!" class="badge bg-theme-bg-2 text-white text-[12px]">
-                                            <i data-feather="trash-2"></i>
-                                        </a>
-                                    </td>
-                                </tr>
-                                <tr class="unread">
-                                    <td>
-                                        2
-                                    </td>
-                                    <td>
-                                        <h6>2025/2026</h6>
-                                    </td>
-                                    <td>
-                                        <h6>Aktif</h6>
-                                    </td>
-                                    <td>
-                                        <a href="#!" class="badge bg-theme-bg-1 text-white text-[12px] mx-2">
-                                            <i data-feather="edit"></i>
-                                        </a>
-                                        <a href="#!" class="badge bg-theme-bg-2 text-white text-[12px]">
-                                            <i data-feather="trash-2"></i>
-                                        </a>
-                                    </td>
-                                </tr>
+                                @foreach ($data as $item)
+                                    <tr class="unread">
+                                        <td>{{ $loop->iteration }}</td>
+                                        <td>{{ $item->year }}</td>
+                                        <td>
+                                            @if ($item->is_active)
+                                                <span class="badge bg-theme-bg-1 text-white text-[12px]">Aktif</span>
+                                            @else
+                                                <span class="badge bg-theme-bg-2 text-white text-[12px]">Non Aktif</span>
+                                            @endif
+                                        </td>
+                                        <td>
+                                            <a href="{{ route('school-year.edit', $item->id) }}"
+                                                class="badge bg-theme-bg-1 text-white text-[12px]">
+                                                <i data-feather="edit"></i>
+                                            </a>
+                                            <form id="destroy-form-{{ $item->id }}"
+                                                action="{{ route('school-year.destroy', $item->id) }}" method="POST">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="button"
+                                                    class="badge bg-theme-bg-2 text-white text-[12px] destroy-btn"
+                                                    data-id="{{ $item->id }}">
+                                                    <i data-feather="trash-2"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                @endforeach
                             </tbody>
                         </table>
                     </div>
@@ -76,3 +75,28 @@
     </div>
     <!-- [ Main Content ] end -->
 @endsection
+
+@push('custom-scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.destroy-btn').forEach(function(btn) {
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const id = this.getAttribute('data-id');
+                    Swal.fire({
+                        title: 'Konfirmasi Hapus',
+                        text: 'Apakah Anda yakin ingin menghapus tahun ajaran ini?',
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonText: 'Ya, hapus',
+                        cancelButtonText: 'Batal'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            document.getElementById('destroy-form-' + id).submit();
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+@endpush

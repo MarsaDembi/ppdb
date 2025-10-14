@@ -10,9 +10,9 @@ use Illuminate\Support\Facades\Response;
 
 class DashboardController extends Controller
 {
-    public function displayImage($path ,$imageName)
+    public function displayImage($path, $imageName)
     {
-        $path = storage_path('app/public/images/'. $path . '/' . $imageName);
+        $path = storage_path('app/public/images/' . $path . '/' . $imageName);
         if (!File::exists($path)) {
             abort(404);
         }
@@ -29,8 +29,16 @@ class DashboardController extends Controller
     public function index()
     {
         $user = Auth::user();
-        $data = User::with('profile', 'file')->where('id', $user->id)->first();
-        
-        return view('cms.dashboard', compact('data'));
+
+        if ($user->hasRole('user')) {
+            $data = User::with('profile', 'file', 'registration')->where('id', $user->id)->first();
+            $registration = $data->registration;
+
+            return view('cms.dashboard', compact('data', 'registration'));
+        } else {
+            $data = User::where('id', $user->id)->first();
+
+            return view('cms.dashboard', compact('data'));
+        }
     }
 }

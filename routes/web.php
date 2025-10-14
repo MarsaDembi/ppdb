@@ -36,7 +36,7 @@ Route::group(['middleware' => 'auth'], function () {
 
 
         // Master School Year
-        Route::resource( '/school-year', SchoolYearController::class)->except('create', 'store', 'show', 'edit', 'destroy');
+        Route::resource( '/school-year', SchoolYearController::class)->except('show');
         // Master Announcement
         Route::resource( '/announcement', AnnouncementController::class)->except('create', 'store', 'show', 'edit', 'destroy');
         // Master User

@@ -6,7 +6,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Sign Up</title>
-    
+
     <link rel="icon" href="{{ asset('asset/images/favicon.svg') }}" type="image/x-icon" />
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('asset/images/logo/apple-touch-icon.png') }}">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('asset/images/logo/favicon-32x32.png') }}">
@@ -64,6 +64,22 @@ $watch('darkMode', value => localStorage.setItem('darkMode', JSON.stringify(valu
                         <input type="password" name="password" id="password" placeholder="**************"
                             class="vd hh rg zk _g ch hm dm fm pl/50 xi mi sm xm pm dn/40" required />
                         @error('password')
+                            <span class="text-sm text-red-600">{{ $message }}</span>
+                        @enderror
+                    </div>
+
+                    <div class="wb">
+                        <label class="rc kk wm vb" for="program">Program</label>
+                        <select name="program" id="program" class="vd hh rg zk _g ch hm dm fm pl/50 xi mi sm xm pm dn/40" required>
+                            <option value="" selected disabled>Pilih Program Paket</option>
+                            <option value="a" {{ old('program') == 'a' ? 'selected' : '' }}>
+                                Paket A</option>
+                            <option value="b" {{ old('program') == 'b' ? 'selected' : '' }}>
+                                Paket B</option>
+                            <option value="c" {{ old('program') == 'c' ? 'selected' : '' }}>
+                                Paket C</option>
+                        </select>
+                        @error('program')
                             <span class="text-sm text-red-600">{{ $message }}</span>
                         @enderror
                     </div>

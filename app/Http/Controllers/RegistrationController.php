@@ -9,11 +9,11 @@ class RegistrationController extends Controller
 {
     public function index()
     {
-     // Ambil semua data peserta dari tabel users yang punya role "user"
-                 $participants = UserProfile::with(['user', 'files'])
-                ->whereHas('user.roles', fn($q) => $q->where('name', 'user'))
-                ->get();
-            return view('cms.pages.registration.index', compact('participants'));
+        // Ambil semua data peserta dari tabel users yang punya role "user"
+        $participants = UserProfile::with(['user', 'files'])
+            ->whereHas('user.roles', fn($q) => $q->where('name', 'user'))
+            ->get();
+        return view('cms.pages.registration.index', compact('participants'));
     }
 
     public function show($id)

@@ -7,13 +7,39 @@
             </div>
             <div class="card-body">
                 <div class="flex items-center justify-between gap-3 flex-wrap">
-                    <h3 class="font-light flex items-center mb-0">
-                        <i class="feather icon-clock text-warning-500 text-[30px] mr-2"></i>
-                        <div class="flex flex-col gap-1">
-                            <p class="text-warning-600 font-semibold">Pending</p>
-                            <p class="text-muted text-sm">Silahkan lengkapi data pendaftaran.</p>
-                        </div>
-                    </h3>
+                    @if ($registration->status == 'pending')
+                        <h3 class="font-light flex items-center mb-0">
+                            <i class="feather icon-clock text-warning-500 text-[30px] mr-2"></i>
+                            <div class="flex flex-col gap-1">
+                                <p class="text-warning-600 font-semibold">Pending</p>
+                                <p class="text-muted text-sm">Silahkan lengkapi data pendaftaran dan menunggu verifikasi.</p>
+                            </div>
+                        </h3>
+                    @elseif($registration->status == 'accepted')
+                        <h3 class="font-light flex items-center mb-0">
+                            <i class="feather icon-check-circle text-success-500 text-[30px] mr-2"></i>
+                            <div class="flex flex-col gap-1">
+                                <p class="text-success-600 font-semibold">Diterima</p>
+                                <p class="text-muted text-sm">Selamat, Anda diterima.</p>
+                            </div>
+                        </h3>
+                    @elseif($registration->status == 'rejected')
+                        <h3 class="font-light flex items-center mb-0">
+                            <i class="feather icon-x-circle text-danger-500 text-[30px] mr-2"></i>
+                            <div class="flex flex-col gap-1">
+                                <p class="text-danger-600 font-semibold">Ditolak</p>
+                                <p class="text-muted text-sm">Maaf, Anda ditolak.</p>
+                            </div>
+                        </h3>
+                    @else
+                        <h3 class="font-light flex items-center mb-0">
+                            <i class="feather icon-info text-info-500 text-[30px] mr-2"></i>
+                            <div class="flex flex-col gap-1">
+                                <p class="text-info-600 font-semibold">Belum Daftar</p>
+                                <p class="text-muted text-sm">Silahkan lakukan pendaftaran.</p>
+                            </div>
+                        </h3>
+                    @endif
                 </div>
             </div>
         </div>
@@ -162,7 +188,8 @@
                         <tbody>
                             <tr class="unread">
                                 <td class="w-10">
-                                    <i data-feather="{{ $data->file->family_card ? 'check-circle' : 'x-circle'}}" class="text-{{ $data->file->family_card ? 'success' : 'danger'}}"></i>
+                                    <i data-feather="{{ $data->file->family_card ? 'check-circle' : 'x-circle' }}"
+                                        class="text-{{ $data->file->family_card ? 'success' : 'danger' }}"></i>
                                 </td>
                                 <td>
                                     <h6>Kartu Keluarga</h6>
@@ -170,7 +197,8 @@
                             </tr>
                             <tr class="unread">
                                 <td class="w-10">
-                                    <i data-feather="{{ $data->file->birth_certificate ? 'check-circle' : 'x-circle'}}" class="text-{{ $data->file->birth_certificate ? 'success' : 'danger'}}"></i>
+                                    <i data-feather="{{ $data->file->birth_certificate ? 'check-circle' : 'x-circle' }}"
+                                        class="text-{{ $data->file->birth_certificate ? 'success' : 'danger' }}"></i>
                                 </td>
                                 <td>
                                     <h6>Akta Kelahiran</h6>
@@ -178,7 +206,8 @@
                             </tr>
                             <tr class="unread">
                                 <td class="w-10">
-                                    <i data-feather="{{ $data->file->school_certificate ? 'check-circle' : 'x-circle'}}" class="text-{{ $data->file->school_certificate ? 'success' : 'danger'}}"></i>
+                                    <i data-feather="{{ $data->file->school_certificate ? 'check-circle' : 'x-circle' }}"
+                                        class="text-{{ $data->file->school_certificate ? 'success' : 'danger' }}"></i>
                                 </td>
                                 <td>
                                     <h6>Ijazah / SKL</h6>
@@ -186,7 +215,8 @@
                             </tr>
                             <tr class="unread">
                                 <td class="w-10">
-                                    <i data-feather="{{ $data->file->proof_payment ? 'check-circle' : 'x-circle'}}" class="text-{{ $data->file->proof_payment ? 'success' : 'danger'}}"></i>
+                                    <i data-feather="{{ $data->file->proof_payment ? 'check-circle' : 'x-circle' }}"
+                                        class="text-{{ $data->file->proof_payment ? 'success' : 'danger' }}"></i>
                                 </td>
                                 <td>
                                     <h6>Bukti Pembayaran</h6>
