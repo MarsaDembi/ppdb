@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Registration;
 use App\Models\UserProfile;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -65,5 +66,43 @@ class RegistrationController extends Controller
         $data = Registration::with(['user', 'schoolYear'])->where('id', $id)->firstOrFail();
 
         return view('cms.pages.registration.show-acc', compact('data'));
+    }
+
+    public function exportPdf()
+    {
+        $datas = Registration::with(['user', 'schoolYear'])->whereIn('status', ['pending', 'rejected'])->orderBy('created_at', 'desc')->get();
+
+        $data = [
+            'title' => 'Data Calon Peserta Didik Baru',
+            'date' => date('m/d/Y'),
+            'datas' => $datas
+        ];
+
+        $pdf = Pdf::loadView('cms.pages.registration.export.pdf', $data);
+
+        $pdf->setPaper('A4', 'landscape');
+
+        $filename = $data['title'] . ' - ' . date('Y-m-d_H-i-s') . '.pdf';
+
+        return $pdf->stream($filename);
+    }
+
+    public function exportPdfAcc()
+    {
+        $datas = Registration::with(['user', 'schoolYear'])->where('status', 'accepted')->orderBy('created_at', 'desc')->get();
+
+        $data = [
+            'title' => 'Data Peserta Didik Baru',
+            'date' => date('m/d/Y'),
+            'datas' => $datas
+        ];
+
+        $pdf = Pdf::loadView('cms.pages.registration.export.pdf', $data);
+
+        $pdf->setPaper('A4', 'landscape');
+
+        $filename = $data['title'] . ' - ' . date('Y-m-d_H-i-s') . '.pdf';
+
+        return $pdf->stream($filename);
     }
 }

@@ -31,9 +31,11 @@ Route::group(['middleware' => 'auth'], function () {
     Route::group(['middleware' => ['role:admin|kepalasekolah']], function () {
         // User Registration
         Route::resource('/registration', RegistrationController::class)->except('create', 'store', 'edit', 'destroy');
+        Route::get('/registration/export/pdf', [RegistrationController::class, 'exportPdf'])->name('registration.export.pdf');
         Route::get('/regis-acc', [RegistrationController::class, 'accepted'])->name('regis-acc.index');
         Route::get('/regis-acc/{id}', [RegistrationController::class, 'showAcc'])->name('regis-acc.show');
         Route::put('/regis-acc/{id}', [RegistrationController::class, 'update'])->name('regis-acc.update');
+        Route::get('/regis-acc/export/pdf', [RegistrationController::class, 'exportPdfAcc'])->name('regis-acc.export.pdf');
 
         // Master School Year
         Route::resource( '/school-year', SchoolYearController::class)->except('show');

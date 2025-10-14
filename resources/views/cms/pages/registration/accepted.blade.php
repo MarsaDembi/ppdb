@@ -23,7 +23,7 @@
             <div class="card-header flex items-center justify-between">
                 <h5>Daftar Peserta Didik Baru</h5>
                 @hasrole('kepalasekolah')
-                    <a href="#!" class="btn btn-primary flex align-items-center gap-2">
+                    <a href="{{ route('regis-acc.export.pdf') }}" class="btn btn-primary flex align-items-center gap-2" target="_blank">
                         <i data-feather="download-cloud"></i> Unduh
                     </a>
                 @endhasrole
