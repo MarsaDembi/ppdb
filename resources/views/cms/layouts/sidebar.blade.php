@@ -51,7 +51,7 @@
                     </li>
                     <li class="pc-item pc-hasmenu {{ Route::is('registration.*') ? 'active' : '' }}">
                         <a href="{{ route('registration.index') }}" class="pc-link">
-                            <span class="pc-micon"> <i data-feather="users"></i></span>
+                            <span class="pc-micon"> <i data-feather="user-check"></i></span>
                             <span class="pc-mtext">Data Peserta Didik Baru</span>
                         </a>
                     </li>

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Registration;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -36,9 +37,37 @@ class DashboardController extends Controller
 
             return view('cms.dashboard', compact('data', 'registration'));
         } else {
-            $data = User::where('id', $user->id)->first();
+            $recap = [];
 
-            return view('cms.dashboard', compact('data'));
+            $data = User::where('id', $user->id)->first();
+            $registrations = Registration::with(['user', 'schoolYear'])->orderBy('created_at', 'desc')->limit(10)->get();
+            $paketA = $registrations->where('user.profile.program', 'a')->count();
+            $paketB = $registrations->where('user.profile.program', 'b')->count();
+            $paketC = $registrations->where('user.profile.program', 'c')->count();
+            $paketADone = $registrations->where('user.profile.program', 'a')
+                ->whereIn('status', ['accepted', 'rejected'])->count();
+
+            $paketBDone = $registrations->where('user.profile.program', 'b')
+                ->whereIn('status', ['accepted', 'rejected'])->count();
+
+            $paketCDone = $registrations->where('user.profile.program', 'c')
+                ->whereIn('status', ['accepted', 'rejected'])->count();
+
+            // Hitung persentase selesai untuk masing-masing paket
+            $paketAPercentage = $paketA > 0 ? round(($paketADone / $paketA) * 100, 2) : 0;
+            $paketBPercentage = $paketB > 0 ? round(($paketBDone / $paketB) * 100, 2) : 0;
+            $paketCPercentage = $paketC > 0 ? round(($paketCDone / $paketC) * 100, 2) : 0;
+
+            $recap = [
+                'paketA' => $paketA,
+                'paketB' => $paketB,
+                'paketC' => $paketC,
+                'paketAPercentage' => $paketAPercentage,
+                'paketBPercentage' => $paketBPercentage,
+                'paketCPercentage' => $paketCPercentage,
+            ];
+
+            return view('cms.dashboard', compact('data', 'registrations', 'recap'));
         }
     }
 }
