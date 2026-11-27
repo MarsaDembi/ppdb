@@ -21,16 +21,22 @@ class DatabaseSeeder extends Seeder
             SchoolYearSeeder::class,
         ]);
 
-        User::factory()->create([
-            'name' => 'Kepala Sekolah',
-            'email' => 'kepsek@gmail.com',
-            'password' => Hash::make('12345678'),
-        ])->assignRole('kepalasekolah');
+        $kepsek = User::firstOrCreate(
+            ['email' => 'kepsek@gmail.com'],
+            [
+                'name' => 'Kepala Sekolah',
+                'password' => Hash::make('12345678'),
+            ]
+        );
+        $kepsek->syncRoles(['kepalasekolah']);
 
-        User::factory()->create([
-            'name' => 'Admin Tata Usaha',
-            'email' => 'tatausaha@gmail.com',
-            'password' => Hash::make('12345678'),
-        ])->assignRole('admin');
+        $admin = User::firstOrCreate(
+            ['email' => 'tatausaha@gmail.com'],
+            [
+                'name' => 'Admin Tata Usaha',
+                'password' => Hash::make('12345678'),
+            ]
+        );
+        $admin->syncRoles(['admin']);
     }
 }

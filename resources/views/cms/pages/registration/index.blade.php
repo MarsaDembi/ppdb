@@ -22,7 +22,7 @@
         <div class="card">
             <div class="card-header flex items-center justify-between">
                 <h5>Daftar Calon Peserta Didik Baru</h5>
-                @hasrole('kepalasekolah')
+                @hasrole('kepalasekolah||admin')
                     <a href="{{ route('registration.export.pdf') }}" class="btn btn-primary flex align-items-center gap-2" target="_blank">
                         <i data-feather="download-cloud"></i> Unduh
                     </a>

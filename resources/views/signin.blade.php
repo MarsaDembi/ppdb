@@ -45,7 +45,7 @@ $watch('darkMode', value => localStorage.setItem('darkMode', JSON.stringify(valu
                     @csrf
                     <div class="wb">
                         <label class="rc kk wm vb" for="email">Email</label>
-                        <input type="email" name="email" id="email" placeholder="example@gmail.com"
+                        <input type="email" name="email" id="email" value="{{ old('email') }}" placeholder="example@gmail.com"
                             class="vd hh rg zk _g ch hm dm fm pl/50 xi mi sm xm pm dn/40" required />
                         @error('email')
                             <span class="text-red-500 text-sm mt-1">{{ $message }}</span>

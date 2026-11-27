@@ -31,6 +31,23 @@
                             <span class="pc-mtext">Profil</span>
                         </a>
                     </li>
+
+                    {{-- ── Menu Pembayaran ─────────────────────────────────── --}}
+                    <li class="pc-item pc-hasmenu {{ Route::is('payment.index') ? 'active' : '' }}">
+                        <a href="{{ route('payment.index') }}" class="pc-link">
+                            <span class="pc-micon"> <i data-feather="credit-card"></i></span>
+                            <span class="pc-mtext">Pembayaran</span>
+                            @php
+                                $regStatus = auth()->user()->registration?->payment_status ?? 'unpaid';
+                            @endphp
+                            @if ($regStatus !== 'paid')
+                                <span class="badge bg-warning text-dark ms-auto" style="font-size:0.65rem">Belum Bayar</span>
+                            @else
+                                <span class="badge bg-success ms-auto" style="font-size:0.65rem">Lunas</span>
+                            @endif
+                        </a>
+                    </li>
+
                     <li class="pc-item pc-hasmenu {{ Route::is('file.index') ? 'active' : '' }}">
                         <a href="{{ route('file.index') }}" class="pc-link">
                             <span class="pc-micon"> <i data-feather="file-text"></i></span>
@@ -55,6 +72,12 @@
                             <span class="pc-mtext">Data Peserta Didik Baru</span>
                         </a>
                     </li>
+                    <li class="pc-item pc-hasmenu {{ Route::is('laporan.*') ? 'active' : '' }}">
+                        <a href="{{ route('laporan.index') }}" class="pc-link">
+                            <span class="pc-micon"> <i data-feather="file-text"></i></span>
+                            <span class="pc-mtext">Laporan Data Peserta</span>
+                        </a>
+                    </li>
 
                     <li class="pc-item pc-caption">
                         <label>Master</label>
@@ -77,19 +100,18 @@
                     <li class="pc-item pc-caption">
                         <label>Laporan</label>
                     </li>
-                    <li class="pc-item pc-hasmenu {{ Route::is('registration.*') ? 'active' : '' }}">
-                        <a href="{{ route('registration.index') }}" class="pc-link">
-                            <span class="pc-micon"> <i data-feather="users"></i></span>
-                            <span class="pc-mtext">Data Calon Peserta</span>
-                        </a>
-                    </li>
                     <li class="pc-item pc-hasmenu {{ Route::is('regis-acc.*') ? 'active' : '' }}">
                         <a href="{{ route('regis-acc.index') }}" class="pc-link">
                             <span class="pc-micon"> <i data-feather="user-check"></i></span>
                             <span class="pc-mtext">Data Peserta Didik Baru</span>
                         </a>
                     </li>
-
+<li class="pc-item pc-hasmenu {{ Route::is('laporan.*') ? 'active' : '' }}">
+                        <a href="{{ route('laporan.index') }}" class="pc-link">
+                            <span class="pc-micon"> <i data-feather="file-text"></i></span>
+                            <span class="pc-mtext">Laporan Data Peserta</span>
+                        </a>
+                    </li>
                     <li class="pc-item pc-caption">
                         <label>Master</label>
                     </li>

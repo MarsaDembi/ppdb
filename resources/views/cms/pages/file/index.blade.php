@@ -12,6 +12,21 @@
             </ul>
         </div>
     </div>
+
+    {{-- Peringatan jika belum bayar --}}
+    @php
+        $registration = auth()->user()->registration;
+    @endphp
+    @if (!$registration || $registration->payment_status !== 'paid')
+        <div class="alert alert-warning d-flex align-items-center mb-4" role="alert">
+            <i class="feather icon-alert-triangle me-2"></i>
+            <div>
+                Anda harus <strong>menyelesaikan pembayaran</strong> terlebih dahulu sebelum mengupload berkas.
+                <a href="{{ route('payment.index') }}" class="alert-link ms-1">Bayar Sekarang →</a>
+            </div>
+        </div>
+    @endif
+
     <div class="row">
         {{-- Menggunakan col-md-8 dan card shadow-sm sesuai kode asli Anda --}}
         <div class="col-md-8">
@@ -42,7 +57,6 @@
                                         src="{{ $data->file->family_card ? route('getImage', ['path' => 'file', 'imageName' => $data->file->family_card]) : '#' }}"
                                         alt="Preview Kartu Keluarga"
                                         style="max-width: 150px; max-height: 150px;"
-                                        {{-- Logika Blade untuk display:none dipindahkan ke class/style --}}
                                         class="{{ $data->file->family_card ? '' : 'hidden' }}">
                                 </div>
                             </div>
@@ -92,29 +106,6 @@
                                 </div>
                             </div>
 
-                            {{-- Bukti Pembayaran --}}
-                            <div class="col-span-12 md:col-span-6">
-                                <label class="form-label" for="proof_payment">Bukti Pembayaran <span class="text-danger">*</span></label>
-                                <input type="file" name="proof_payment" id="proof_payment" class="form-control"
-                                    accept="image/jpeg,image/png,image/jpg"
-                                    onchange="previewPhoto(event, 'payment-preview')">
-                                <small class="text-muted d-block mt-1">
-                                    Maksimal 2MB. Ekstensi yang diizinkan: jpg, jpeg, png.
-                                </small>
-
-                                @error('proof_payment')
-                                    <small class="text-danger mt-1">{{ $message }}</small>
-                                @enderror
-
-                                <div class="mt-2 border p-2 rounded max-w-[150px]">
-                                    <img id="payment-preview"
-                                        src="{{ $data->file->proof_payment ? route('getImage', ['path' => 'file', 'imageName' => $data->file->proof_payment]) : '#' }}"
-                                        alt="Preview Bukti Pembayaran"
-                                        style="max-width: 150px; max-height: 150px;"
-                                        class="{{ $data->file->proof_payment ? '' : 'hidden' }}">
-                                </div>
-                            </div>
-
                             {{-- Surat Pindah (Conditional) --}}
                             @if ($data->profile->is_transfer == '1')
                                 <div class="col-span-12 md:col-span-6">
@@ -142,9 +133,13 @@
                             @endif
                         </div>
 
-                        <button type="submit" class="btn btn-primary px-4">
+                        <button type="submit" class="btn btn-primary px-4"
+                            {{ (!$registration || $registration->payment_status !== 'paid') ? 'disabled' : '' }}>
                             <i class="bi bi-upload"></i> Upload Berkas
                         </button>
+                        @if (!$registration || $registration->payment_status !== 'paid')
+                            <small class="text-muted ms-2">Selesaikan pembayaran dulu.</small>
+                        @endif
                     </form>
                 </div>
             </div>

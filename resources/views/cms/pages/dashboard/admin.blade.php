@@ -100,14 +100,14 @@
                                     <tr class="unread">
                                         <td>
                                             <img class="rounded-full max-w-10" style="width: 40px"
-                                                src="{{ $registration->user->profile->photo ? route('getImage', ['path' => 'profile', 'imageName' => $registration->user->profile->photo]) : asset('asset/cms/images/user/avatar-2.jpg') }}"
+                                                src="{{ $registration->user?->profile?->photo ? route('getImage', ['path' => 'profile', 'imageName' => $registration->user->profile->photo]) : asset('asset/cms/images/user/avatar-2.jpg') }}"
                                                 alt="activity-user">
                                         </td>
                                         <td>
-                                            <h6>{{ $registration->user->name }}</h6>
+                                            <h6>{{ $registration->user?->name ?? '-' }}</h6>
                                         </td>
                                         <td>
-                                            <h6>{{ $registration->user->profile->program == 'a' ? 'Paket A' : ($registration->user->profile->program == 'b' ? 'Paket B' : 'Paket C') }}
+                                            <h6>{{ $registration->user?->profile?->program == 'a' ? 'Paket A' : ($registration->user?->profile?->program == 'b' ? 'Paket B' : 'Paket C') }}
                                             </h6>
                                         </td>
                                         <td>

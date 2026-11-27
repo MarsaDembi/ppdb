@@ -10,6 +10,7 @@ class Registration extends Model
         'user_id',
         'school_year_id',
         'status',
+        'payment_status',
         'registration_number',
     ];
 
@@ -21,5 +22,18 @@ class Registration extends Model
     public function schoolYear()
     {
         return $this->belongsTo(SchoolYear::class);
+    }
+
+    public function payment()
+    {
+        return $this->hasOne(\App\Models\Payment::class);
+    }
+
+    /**
+     * Cek apakah pembayaran sudah lunas
+     */
+    public function isPaid(): bool
+    {
+        return $this->payment_status === 'paid';
     }
 }

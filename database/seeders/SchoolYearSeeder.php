@@ -13,13 +13,17 @@ class SchoolYearSeeder extends Seeder
      */
     public function run(): void
     {
-        SchoolYear::create([
-            'year' => '2024/2025',
-            'is_active' => false,
-        ]);
-        SchoolYear::create([
-            'year' => '2025/2026',
-            'is_active' => true,
-        ]);
+        SchoolYear::firstOrCreate(
+            ['year' => '2024/2025'],
+            ['is_active' => false]
+        );
+        SchoolYear::firstOrCreate(
+            ['year' => '2025/2026'],
+            ['is_active' => false]
+        );
+        SchoolYear::firstOrCreate(
+            ['year' => '2026/2027'],
+            ['is_active' => true]
+        );
     }
 }

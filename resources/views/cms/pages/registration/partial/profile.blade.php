@@ -44,7 +44,7 @@
             </div>
         </div>
         <div class="col-span-12 grid grid-cols-12 gap-3" id="transfer"
-            style="{{ $data->user->profile->is_transfer ? '' : 'display: none;' }}">
+            @if(!$data->user->profile->is_transfer) style="display: none;" @endif>
             <div class="col-span-12 xl:col-span-6 md:col-span-6">
                 <div class="form-group mb-3">
                     <label class="form-label font-semibold">Sekolah Sebelumnya</label>

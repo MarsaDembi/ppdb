@@ -46,13 +46,16 @@ $watch('darkMode', value => localStorage.setItem('darkMode', JSON.stringify(valu
                     @csrf
                     <div class="wb">
                         <label class="rc kk wm vb" for="name">Nama Lengkap</label>
-                        <input type="text" name="name" id="name" placeholder="Masukkan Nama Lengkap"
+                        <input type="text" name="name" id="name" value="{{ old('name') }}" placeholder="Masukkan Nama Lengkap"
                             class="vd hh rg zk _g ch hm dm fm pl/50 xi mi sm xm pm dn/40" required />
+                        @error('name')
+                            <span class="text-sm text-red-600">{{ $message }}</span>
+                        @enderror
                     </div>
 
                     <div class="wb">
                         <label class="rc kk wm vb" for="email">Email</label>
-                        <input type="email" name="email" id="email" placeholder="example@gmail.com"
+                        <input type="email" name="email" id="email" value="{{ old('email') }}" placeholder="example@gmail.com"
                             class="vd hh rg zk _g ch hm dm fm pl/50 xi mi sm xm pm dn/40" required />
                         @error('email')
                             <span class="text-sm text-red-600">{{ $message }}</span>
@@ -61,7 +64,7 @@ $watch('darkMode', value => localStorage.setItem('darkMode', JSON.stringify(valu
 
                     <div class="wb">
                         <label class="rc kk wm vb" for="password">Password</label>
-                        <input type="password" name="password" id="password" placeholder="**************"
+                        <input type="password" name="password" id="password" minlength="8" placeholder="Minimal 8 karakter"
                             class="vd hh rg zk _g ch hm dm fm pl/50 xi mi sm xm pm dn/40" required />
                         @error('password')
                             <span class="text-sm text-red-600">{{ $message }}</span>
@@ -71,7 +74,7 @@ $watch('darkMode', value => localStorage.setItem('darkMode', JSON.stringify(valu
                     <div class="wb">
                         <label class="rc kk wm vb" for="program">Program</label>
                         <select name="program" id="program" class="vd hh rg zk _g ch hm dm fm pl/50 xi mi sm xm pm dn/40" required>
-                            <option value="" selected disabled>Pilih Program Paket</option>
+                            <option value="" disabled {{ old('program') ? '' : 'selected' }}>Pilih Program Paket</option>
                             <option value="a" {{ old('program') == 'a' ? 'selected' : '' }}>
                                 Paket A</option>
                             <option value="b" {{ old('program') == 'b' ? 'selected' : '' }}>

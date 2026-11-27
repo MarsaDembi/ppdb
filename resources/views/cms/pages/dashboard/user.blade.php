@@ -7,7 +7,7 @@
             </div>
             <div class="card-body">
                 <div class="flex items-center justify-between gap-3 flex-wrap">
-                    @if ($registration->status == 'pending')
+                    @if ($registration?->status == 'pending')
                         <h3 class="font-light flex items-center mb-0">
                             <i class="feather icon-clock text-warning-500 text-[30px] mr-2"></i>
                             <div class="flex flex-col gap-1">
@@ -16,7 +16,7 @@
                                     verifikasi.</p>
                             </div>
                         </h3>
-                    @elseif($registration->status == 'accepted')
+                    @elseif($registration?->status == 'accepted')
                         <h3 class="font-light flex items-center mb-0">
                             <i class="feather icon-check-circle text-success-500 text-[30px] mr-2"></i>
                             <div class="flex flex-col gap-1">
@@ -24,7 +24,7 @@
                                 <p class="text-muted text-sm">Selamat, Anda diterima.</p>
                             </div>
                         </h3>
-                    @elseif($registration->status == 'rejected')
+                    @elseif($registration?->status == 'rejected')
                         <h3 class="font-light flex items-center mb-0">
                             <i class="feather icon-x-circle text-danger-500 text-[30px] mr-2"></i>
                             <div class="flex flex-col gap-1">
@@ -42,6 +42,44 @@
                         </h3>
                     @endif
                 </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- ── Status Pembayaran ──────────────────────────────────────────── --}}
+    <div class="col-span-12 xl:col-span-4 md:col-span-4">
+        <div class="card">
+            <div class="card-header !pb-0 !border-b-0">
+                <h5>Status Pembayaran</h5>
+            </div>
+            <div class="card-body">
+                @if ($registration?->payment_status === 'paid')
+                    <div class="flex items-center gap-2">
+                        <i class="feather icon-check-circle text-success-500 text-[30px]"></i>
+                        <div>
+                            <p class="text-success-600 font-semibold">Lunas ✓</p>
+                            <p class="text-muted text-sm">Pembayaran sudah dikonfirmasi.</p>
+                        </div>
+                    </div>
+                @elseif ($registration?->payment_status === 'pending')
+                    <div class="flex items-center gap-2">
+                        <i class="feather icon-clock text-warning-500 text-[30px]"></i>
+                        <div>
+                            <p class="text-warning-600 font-semibold">Menunggu Pembayaran</p>
+                            <p class="text-muted text-sm">Selesaikan pembayaran Anda.</p>
+                        </div>
+                    </div>
+                    <a href="{{ route('payment.index') }}" class="btn btn-sm btn-warning mt-2">Lanjutkan Bayar</a>
+                @else
+                    <div class="flex items-center gap-2">
+                        <i class="feather icon-alert-circle text-danger-500 text-[30px]"></i>
+                        <div>
+                            <p class="text-danger-600 font-semibold">Belum Bayar</p>
+                            <p class="text-muted text-sm">Lakukan pembayaran biaya pendaftaran.</p>
+                        </div>
+                    </div>
+                    <a href="{{ route('payment.index') }}" class="btn btn-sm btn-primary mt-2">Bayar Sekarang</a>
+                @endif
             </div>
         </div>
     </div>
@@ -84,7 +122,7 @@
             <div class="card-body">
                 <div class="grid grid-cols-12 p-2">
                     <div class="col-span-12 xl:col-span-4 md:col-span-4">
-                        <img src="{{ $data->profile->photo ? route('getImage', ['path' => 'profile', 'imageName' => $data->profile->photo]) : asset('asset/cms/images/user/avatar-2.jpg') }}"
+                        <img src="{{ $data->profile?->photo ? route('getImage', ['path' => 'profile', 'imageName' => $data->profile->photo]) : asset('asset/cms/images/user/avatar-2.jpg') }}"
                             alt="user-image" class="img-fluid rounded-start mx-auto">
                     </div>
                     <div class="col-span-12 xl:col-span-8 md:col-span-8">
@@ -120,7 +158,7 @@
                                             <i data-feather="users"></i>
                                         </td>
                                         <td>
-                                            <h6>{{ $data->profile->gender == 'male' ? 'Laki-laki' : ($data->profile->gender == 'female' ? 'Perempuan' : 'Belum diisi') }}
+                                            <h6>{{ $data->profile?->gender == 'male' ? 'Laki-laki' : ($data->profile?->gender == 'female' ? 'Perempuan' : 'Belum diisi') }}
                                             </h6>
                                         </td>
                                     </tr>
@@ -200,8 +238,8 @@
                         <tbody>
                             <tr class="unread">
                                 <td class="w-10">
-                                    <i data-feather="{{ $data->file->family_card ? 'check-circle' : 'x-circle' }}"
-                                        class="text-{{ $data->file->family_card ? 'success' : 'danger' }}"></i>
+                                    <i data-feather="{{ $data->file?->family_card ? 'check-circle' : 'x-circle' }}"
+                                        class="text-{{ $data->file?->family_card ? 'success' : 'danger' }}"></i>
                                 </td>
                                 <td>
                                     <h6>Kartu Keluarga</h6>
@@ -209,8 +247,8 @@
                             </tr>
                             <tr class="unread">
                                 <td class="w-10">
-                                    <i data-feather="{{ $data->file->birth_certificate ? 'check-circle' : 'x-circle' }}"
-                                        class="text-{{ $data->file->birth_certificate ? 'success' : 'danger' }}"></i>
+                                    <i data-feather="{{ $data->file?->birth_certificate ? 'check-circle' : 'x-circle' }}"
+                                        class="text-{{ $data->file?->birth_certificate ? 'success' : 'danger' }}"></i>
                                 </td>
                                 <td>
                                     <h6>Akta Kelahiran</h6>
@@ -218,8 +256,8 @@
                             </tr>
                             <tr class="unread">
                                 <td class="w-10">
-                                    <i data-feather="{{ $data->file->school_certificate ? 'check-circle' : 'x-circle' }}"
-                                        class="text-{{ $data->file->school_certificate ? 'success' : 'danger' }}"></i>
+                                    <i data-feather="{{ $data->file?->school_certificate ? 'check-circle' : 'x-circle' }}"
+                                        class="text-{{ $data->file?->school_certificate ? 'success' : 'danger' }}"></i>
                                 </td>
                                 <td>
                                     <h6>Ijazah / SKL</h6>
@@ -227,8 +265,8 @@
                             </tr>
                             <tr class="unread">
                                 <td class="w-10">
-                                    <i data-feather="{{ $data->file->proof_payment ? 'check-circle' : 'x-circle' }}"
-                                        class="text-{{ $data->file->proof_payment ? 'success' : 'danger' }}"></i>
+                                    <i data-feather="{{ $data->file?->proof_payment ? 'check-circle' : 'x-circle' }}"
+                                        class="text-{{ $data->file?->proof_payment ? 'success' : 'danger' }}"></i>
                                 </td>
                                 <td>
                                     <h6>Bukti Pembayaran</h6>

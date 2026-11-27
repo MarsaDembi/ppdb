@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\File;
 use App\Models\UserFile;
 use App\Models\User;
+use App\Models\Registration;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -15,10 +16,30 @@ use RealRashid\SweetAlert\Facades\Alert;
 class UserFileController extends Controller
 {
     /**
+     * Cek apakah user sudah membayar sebelum mengakses halaman berkas
+     */
+    private function checkPayment()
+    {
+        $user = Auth::user();
+        $registration = Registration::where('user_id', $user->id)->first();
+
+        if (!$registration || $registration->payment_status !== 'paid') {
+            Alert::warning('Perhatian', 'Silakan selesaikan pembayaran biaya pendaftaran terlebih dahulu.');
+            return redirect()->route('payment.index');
+        }
+
+        return null; // lanjut
+    }
+
+    /**
      * Display a listing of the resource.
      */
     public function index()
     {
+        if ($redirect = $this->checkPayment()) {
+            return $redirect;
+        }
+
         $user = Auth::user();
         $data = User::with('file', 'profile')->where('id', $user->id)->first();
 
@@ -30,12 +51,15 @@ class UserFileController extends Controller
      */
     public function update(Request $request, User $file)
     {
+        if ($redirect = $this->checkPayment()) {
+            return $redirect;
+        }
+
         $validator = Validator::make($request->all(), [
-            'family_card' => 'image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'family_card'       => 'image|mimes:jpeg,png,jpg,gif,svg|max:2048',
             'birth_certificate' => 'image|mimes:jpeg,png,jpg,gif,svg|max:2048',
-            'school_certificate' => 'image|mimes:jpeg,png,jpg,gif,svg|max:2048',
-            'transfer_letter' => 'image|mimes:jpeg,png,jpg,gif,svg|max:2048',
-            'proof_payment' => 'image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'school_certificate'=> 'image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'transfer_letter'   => 'image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ]);
 
         if ($validator->fails()) {
@@ -48,87 +72,38 @@ class UserFileController extends Controller
         try {
             DB::transaction(function () use ($request, $userFile, $file) {
                 $userName = str_replace(' ', '_', $file->name);
-                $familyName = null;
-                $birthName = null;
-                $schoolName = null;
-                $transferName = null;
-                $paymentName = null;
 
-                if ($request->family_card && file_exists(storage_path('app/public/images/file/' . $file->file->family_card))) {
-                    unlink(storage_path('app/public/images/file/' . $file->file->family_card));
+                // Hapus file lama jika ada
+                $fields = ['family_card', 'birth_certificate', 'school_certificate', 'transfer_letter'];
+
+                foreach ($fields as $field) {
+                    $oldFile = $file->file->$field ?? null;
+                    $oldPath = storage_path('app/public/images/file/' . $oldFile);
+
+                    if ($oldFile && file_exists($oldPath) && is_file($oldPath) && $request->hasFile($field)) {
+                        unlink($oldPath);
+                    }
                 }
 
-                if ($request->birth_certificate && file_exists(storage_path('app/public/images/file/' . $file->file->birth_certificate))) {
-                    unlink(storage_path('app/public/images/file/' . $file->file->birth_certificate));
+                // Simpan file baru atau pertahankan lama
+                $newFiles = [];
+                foreach ($fields as $field) {
+                    if ($request->hasFile($field)) {
+                        $fileName = $field . '-' . $userName . '.' . $request->file($field)->getClientOriginalExtension();
+                        Storage::disk('public')->put('images/file/' . $fileName, $request->file($field)->getContent());
+                        $newFiles[$field] = $fileName;
+                    } else {
+                        $newFiles[$field] = $file->file->$field ?? null;
+                    }
                 }
 
-                if ($request->school_certificate && file_exists(storage_path('app/public/images/file/' . $file->file->school_certificate))) {
-                    unlink(storage_path('app/public/images/file/' . $file->file->school_certificate));
-                }
-
-                if ($request->transfer_letter && file_exists(storage_path('app/public/images/file/' . $file->file->transfer_letter))) {
-                    unlink(storage_path('app/public/images/file/' . $file->file->transfer_letter));
-                }
-
-                if ($request->proof_payment && file_exists(storage_path('app/public/images/file/' . $file->file->proof_payment))) {
-                    unlink(storage_path('app/public/images/file/' . $file->file->proof_payment));
-                }
-                
-                if ($request->hasFile('family_card')) {
-                    $familyName = 'family-' . $userName . '.' . $request->file('family_card')->getClientOriginalExtension();
-                    Storage::disk('public')->put('images/file/' . $familyName, $request->file('family_card')->getContent());
-                } else {
-                    // Keep the old photo if no new photo is uploaded
-                    $familyName = $file->file->proof_payment ?? null;
-                }
-
-                if ($request->hasFile('birth_certificate')) {
-                    $birthName = 'birth-' . $userName . '.' . $request->file('birth_certificate')->getClientOriginalExtension();
-                    Storage::disk('public')->put('images/file/' . $birthName, $request->file('birth_certificate')->getContent());
-                } else {
-                    // Keep the old photo if no new photo is uploaded
-                    $birthName = $file->file->proof_payment ?? null;
-                }
-
-                if ($request->hasFile('school_certificate')) {
-                    $schoolName = 'school-' . $userName . '.' . $request->file('school_certificate')->getClientOriginalExtension();
-                    Storage::disk('public')->put('images/file/' . $schoolName, $request->file('school_certificate')->getContent());
-                } else {
-                    // Keep the old photo if no new photo is uploaded
-                    $schoolName = $file->file->proof_payment ?? null;
-                }
-
-                if ($request->hasFile('transfer_letter')) {
-                    $transferName = 'transfer-' . $userName . '.' . $request->file('transfer_letter')->getClientOriginalExtension();
-                    Storage::disk('public')->put('images/file/' . $transferName, $request->file('transfer_letter')->getContent());
-                } else {
-                    // Keep the old photo if no new photo is uploaded
-                    $transferName = $file->file->proof_payment ?? null;
-                }
-
-                if ($request->hasFile('proof_payment')) {
-                    $paymentName = 'payment-' . $userName . '.' . $request->file('proof_payment')->getClientOriginalExtension();
-                    Storage::disk('public')->put('images/file/' . $paymentName, $request->file('proof_payment')->getContent());
-                } else {
-                    // Keep the old photo if no new photo is uploaded
-                    $paymentName = $file->file->proof_payment ?? null;
-                }
-
-                $userFile->update([
-                    'family_card' => $familyName ?? $file->file->family_card,
-                    'birth_certificate' => $birthName ?? $file->file->birth_certificate,
-                    'school_certificate' => $schoolName ?? $file->file->school_certificate,
-                    'transfer_letter' => $transferName ?? $file->file->transfer_letter,
-                    'proof_payment' => $paymentName ?? $file->file->proof_payment,
-                ]);
+                $userFile->update($newFiles);
             });
 
             Alert::success('Berhasil', 'Perubahan berkas berhasil.');
             return redirect()->route('file.index');
         } catch (\Throwable $th) {
-            $message = $th->getMessage();
-
-            Alert::error('Gagal', 'Perubahan berkas gagal. ' . $message);
+            Alert::error('Gagal', 'Perubahan berkas gagal. ' . $th->getMessage());
             return redirect()->back()->withInput();
         }
     }
